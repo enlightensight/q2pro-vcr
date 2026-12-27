@@ -1,101 +1,84 @@
-# VCR / CCTV Effect Integration
+# Q2PRO VCR / CCTV Effect
 
-This folder contains the complete Q2Pro engine source code with the **VCR/CCTV Effect** fully integrated.
+A found-footage screen effect for Quake II. It adds a worn VHS tape or security camera look to [Q2PRO](http://skuller.net/q2pro/), an enhanced Quake II client: noise, faded color, tracking lines, screen shake, a REC indicator and a 2007 timestamp.
 
----
+This repository holds the full modified Q2PRO source and a ready-built Windows client. The effect uses fixed-function OpenGL, so it needs no shaders or texture files.
 
-## 📁 Files Added
+## You need your own copy of Quake II
 
-| File | Description |
-|:-----|:------------|
-| `src/refresh/gl/vcr_effect.c` | Main VCR/CCTV effect implementation (~1100 lines) |
-| `src/refresh/gl/vcr_effect.h` | Header file with public API and configuration defines |
+Game data (`pak0.pak`, maps, models, sounds, textures) is **not included**, because it is not free to share. Use the files from your own copy of the game.
 
----
+## Run it (Windows)
 
-## 🎬 Effect Sequence (50-Second Loop)
+1. Copy everything in `Client_Package/` into your Quake II folder, including its `baseq2` folder.
+2. Run `q2pro_update.exe`.
+3. Press `` ` `` to open the console and type `map demo1` (demo data) or `map base1` (full game).
 
-The effect runs on a **50-second repeating cycle** with the following events:
+The effect is on by default. If a DLL is reported missing, see [Client_Package/README_INSTALL.txt](Client_Package/README_INSTALL.txt).
+
+## What you will see
+
+The effect repeats every 50 seconds:
 
 | Time | Event |
-|:-----|:------|
-| **Constant** | 8% Black & White desaturation, 20 white noise dots |
-| **10s - 15s** | 1 tracking lines scroll down the screen (~5 seconds) |
-| **20s - 22s** | Screen shake effect (2 seconds) |
-| **30s - 32s** | Increased noise dots (+100 dots for 2 seconds) |
-| **40s - 42s** | 50% Black & White desaturation (2 seconds) |
-|** FEC to REC** | fixed typo  |
+|---|---|
+| Always | Slight color fade, film grain, white noise dots |
+| 10 s | One tracking line scrolls down the screen (about 5 seconds) |
+| 20 s | Screen shake (2 seconds) |
+| 30 s | Burst of extra noise dots (2 seconds) |
+| 40 s | 50% black and white (2 seconds) |
 
-### Timestamp Overlay
-- Displays **current system time** (month, day, hour, minute, second)
-- Year is **hardcoded to 2007** for retro aesthetic
+## Console settings
 
----
+| Setting | What it does | Default |
+|---|---|---|
+| `vcr_enabled` | Effect on (`1`) or off (`0`) | `1` |
+| `vcr_mode` | `0` = VCR: REC, battery and timestamp. `1` = CCTV: timestamp only | `0` |
+| `vcr_quality` | `0` low, `1` medium, `2` high | `2` |
+| `vcr_tracking_lines` | Tracking line | `1` |
+| `vcr_timestamp` | Date and time. The year always shows 2007 | `1` |
+| `vcr_rec_indicator` | Blinking REC (VCR mode) | `1` |
 
-## 📦 Build Outputs
+Finer values, such as shake strength and dot count, are constants in `vcr_effect.h` and need a rebuild.
 
-| File | Purpose |
-|:-----|:--------|
- **`q2pro_update.exe`** | The game client with VCR effect integrated | to check open it/ type map demo1/ after game open press " ` " key to open console commands.
-| **`gamex86.dll`** | Game logic module (x86 build) |
-| `zlib1.dll`, `libpng16-16.dll`, etc. | Runtime dependencies |
+## Build from source
 
----
+Run these inside `full project/`.
 
-## 🚀 How to Run
+**Windows**, in an MSYS2 MinGW32 shell:
 
-1. **IMPORTANT:** The `baseq2/` folder included here is for **directory structure testing only** - it does NOT contain actual game assets.
-2. Copy your existing Quake 2 `baseq2` folder (containing `pak0.pak` and game assets) into this directory.
-3. Run `q2pro.exe` or `q2pro_update.exe`.
-4. The VCR effect is **enabled by default**.
-
----
-
-## 🎮 Console Commands
-
-| Command | Description | Default |
-|:--------|:------------|:--------|
-| `vcr_enabled 1/0` | Enable/disable the effect | `1` (On) |
-| `vcr_mode 0` | VCR Mode (battery, REC indicator, timestamp) | `0` |
-| `vcr_mode 1` | CCTV Mode (timestamp only) | |
-| `vcr_tracking_lines 1/0` | Enable/disable tracking lines | `1` |
-| `vcr_timestamp 1/0` | Show/hide timestamp overlay | `1` |
-
----
-
-## 🔧 Modified Engine Files
-
-1. **`src/refresh/gl/main.c`** - Hooked `VCR_Init()` and `VCR_DrawEffect()` into renderer
-2. **`Makefile`** - Added `vcr_effect.o` to build list
-
----
-
-## 🛠️ Building from Source
-
-### Cross-compile (Linux to Windows x86):
-```bash
-bash build_linux_cross.sh
-```
-
-### Native Windows (MSYS2/MinGW):
 ```bash
 bash build_x86.sh
 ```
 
----
+**Linux, cross-compiling for Windows** with llvm-mingw. Set the compiler path at the top of the script first:
 
-## � Configuration
-
-All effect parameters can be adjusted in `vcr_effect.h`:
-
-```c
-#define VCR_NORMAL_NOISE_DOTS        18     // Constant dot count
-#define VCR_SPIKE_JITTER_MAX         5.0f   // Shake intensity
-#define VCR_TRACKING_LINE_SPEED      50.0f  // Scroll speed
+```bash
+bash build_linux_cross.sh
 ```
 
----
+See `full project/INSTALL` for dependencies and other platforms.
 
-## 👤 Author
+## Where the code is
 
-**enlightensight** - VCR/CCTV Effect Implementation
+| Path | What it is |
+|---|---|
+| `full project/src/refresh/gl/vcr_effect.c`, `.h` | The effect |
+| `full project/src/refresh/gl/main.c` | Where the renderer calls it |
+| `full project/Makefile` | Adds the effect to the build |
+| `Vcr codes/` | Copy of the two effect files, for adding to another Q2PRO tree |
+| `Client_Package/` | Built Windows client and the DLLs it needs |
+
+## License
+
+[GPL-2.0](LICENSE), the license of Quake II's source code and Q2PRO. You can use, change and sell this software, including commercially. If you distribute it, you must also provide your source code under the GPL.
+
+The DLLs in `Client_Package/` (zlib, libpng, libjpeg and the GCC runtime) keep their own licenses.
+
+Quake II is a trademark of its owner. This project is not affiliated with id Software or Bethesda.
+
+## Credits
+
+- VCR/CCTV effect: **enlightensight**
+- Q2PRO: Andrey Nazarov and contributors
+- Quake II: id Software
